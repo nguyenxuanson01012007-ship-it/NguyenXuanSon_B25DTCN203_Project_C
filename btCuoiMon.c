@@ -253,7 +253,7 @@ void addProduct(Product ds[], int *n){                                          
 				printf("\nMang rong, vui long nhap lai!\n");
 			}else if (strcmp(ds[*n].unit, "Cai") != 0 &&strcmp(ds[*n].unit, "Kg")  != 0 &&strcmp(ds[*n].unit, "Hop") != 0) 
 			{
-				printf("\nVui long nhap dung (Cai/KG/Hop)!\n");
+				printf("\nVui long nhap dung (Cai/Kg/Hop)!\n");
 			}
 
 		} while (strlen(ds[*n].unit) == 0 ||(strcmp(ds[*n].unit, "Cai") != 0 &&strcmp(ds[*n].unit, "Kg")  != 0 &&strcmp(ds[*n].unit, "Hop") != 0));
@@ -762,3 +762,4 @@ void showHistoryByProduct(Transaction history[], int sonCount){      // lich su 
 	}
 	printf("\n");	
 }
+
