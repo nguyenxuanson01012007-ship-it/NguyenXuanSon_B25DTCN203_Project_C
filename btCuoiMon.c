@@ -26,7 +26,8 @@ void addProduct(Product ds[],int *n);
 int isDuplicateId(Product ds[], int n, char id[]); 
 int isDuplicateName(Product ds[], int n, char name[]);                                             
 void disPlayProduct(Product ds[],int n);                                  
-void updateProduct(Product ds[],int n);                                                             
+void updateProduct(Product ds[],int n);
+int duplicateProductName(Product ds[], int n, char name[], int currentIndex);                                                             
 void lockIdProduct(Product ds[], int *n);                               
 void delIdProduct(Product ds[], int *n);                                   
 void searchProduct(Product ds[],int n);                       
@@ -40,16 +41,16 @@ void showHistoryByProduct(Transaction history[], int sonCount);
 int main(){               
 	
 	Product ds[100] ={
-	{"DH31","Kem","Hop",62,1},
-	{"DH94","My tom","Hop",64,1},
-	{"DH62","Banh my","Cai",78,1},
-	{"DH35","Bat lua","Hop",32,1},
-	{"DH43","Thuoc la","Hop",42,1},
-	{"DH36","Com hop","Hop",45,1},
-	{"DH12","Banh kem","Hop",14,1},
-	{"DH13","Xuc xich","Cai",54,1},
-	{"DH14","Sua Chua","Hop",14,1},
-	{"DH15","Sua Milo","Hop",36,1},
+	{"DH01","Kem","Hop",62,1},
+	{"DH02","My tom","Hop",64,1},
+	{"DH03","Banh my","Cai",78,1},
+	{"DH04","Bat lua","Hop",54,1},
+	{"DH05","Thuoc la","Hop",65,1},
+	{"DH06","Com hop","Hop",45,1},
+	{"DH07","Banh kem","Hop",14,1},
+	{"DH08","Xuc xich","Cai",34,1},
+	{"DH09","Sua Chua","Hop",94,1},
+	{"DH10","Sua Milo","Hop",36,1},
 	};
 	
 	Transaction history[100];
@@ -185,7 +186,7 @@ int main(){
 	}while(choice == 'Y' || choice == 'y'); 
 }
 
-void addProduct(Product ds[], int *n){                                                  // them
+void addProduct(Product ds[], int *n){                                                // them
 	int addCount;
 	char strNumber[10];
 
@@ -195,7 +196,7 @@ void addProduct(Product ds[], int *n){                                          
 		strNumber[strcspn(strNumber, "\n")] = '\0';
 		if(strspn(strNumber, " \t") == strlen(strNumber)){
 			printf("\nKhong duoc de trong!\n");
-		} else {
+		}else {
 			addCount = atoi(strNumber);
 			if(addCount < 0){
 				printf("\nPhai nhap so duong!\n");
@@ -210,11 +211,11 @@ void addProduct(Product ds[], int *n){                                          
 	}
     for (int i = 0; i < addCount; i++) {
         fflush(stdin);
-		do {
+		do{
 		    printf("Nhap ma san pham: ");
 		    fgets(ds[*n].productId, 50, stdin);
 		    ds[*n].productId[strcspn(ds[*n].productId, "\n")] = '\0';
-		
+		 	
 		    if (strspn(ds[*n].productId, " \t") == strlen(ds[*n].productId)) {
 		        printf("\nMa san pham khong duoc rong! Hay nhap lai.\n");
 		        continue;
@@ -238,7 +239,8 @@ void addProduct(Product ds[], int *n){                                          
 		        printf("\nTen san pham khong duoc rong! Hay nhap lai.\n");
 		        continue;
 		    }
-		
+			
+			
 		    if (isDuplicateName(ds, *n, ds[*n].name)) {
 		        printf("\nTen san pham da ton tai! Hay nhap lai.\n");
 		        continue;
@@ -251,12 +253,12 @@ void addProduct(Product ds[], int *n){                                          
 			ds[*n].unit[strcspn(ds[*n].unit, "\n")] = '\0';
 			if (strlen(ds[*n].unit) == 0) {
 				printf("\nMang rong, vui long nhap lai!\n");
-			}else if (strcmp(ds[*n].unit, "Cai") != 0 &&strcmp(ds[*n].unit, "Kg")  != 0 &&strcmp(ds[*n].unit, "Hop") != 0) 
+			}else if (strcmp(ds[*n].unit, "Cai") != 0 &&strcmp(ds[*n].unit, "KG")  != 0 &&strcmp(ds[*n].unit, "Hop") != 0) 
 			{
-				printf("\nVui long nhap dung (Cai/Kg/Hop)!\n");
+				printf("\nVui long nhap dung (Cai/KG/Hop)!\n");
 			}
 
-		} while (strlen(ds[*n].unit) == 0 ||(strcmp(ds[*n].unit, "Cai") != 0 &&strcmp(ds[*n].unit, "Kg")  != 0 &&strcmp(ds[*n].unit, "Hop") != 0));
+		} while (strlen(ds[*n].unit) == 0 ||(strcmp(ds[*n].unit, "Cai") != 0 &&strcmp(ds[*n].unit, "KG")  != 0 &&strcmp(ds[*n].unit, "Hop") != 0));
 
 		while (1){
 			printf("\nNhap so luong ton kho: ");
@@ -299,7 +301,8 @@ int isDuplicateId(Product ds[], int n, char id[]){                // kt trung  i
     }
     return 0;
 }
-int isDuplicateName(Product ds[], int n, char name[]){
+
+int isDuplicateName(Product ds[], int n, char name[]){          // kt trung name
   for(int i = 0; i < n; i++){
         if(strcmp(ds[i].name, name) == 0 ){
             return 1;  
@@ -332,44 +335,57 @@ void disPlayProduct( Product ds[],int n){                                       
 	printf("\n\n");
  }
 
-void updateProduct( Product ds[],int n){                               // sua chua
+void updateProduct(Product ds[], int n){ 
+	char findId[10];
+	int found = 0;
+	char strNumber[10];
 
- 	char update[10];
- 	int found=0;
- 	char strNumber[10];
- 	
 	fflush(stdin);
-
 	do{
-		printf("\nHay nhap ma san pham ban muon cap nhat : ");
-		fgets(update,10,stdin);
-		update[strcspn(update,"\n")]='\0';
-		
-		if(strspn(update, " \t") == strlen(update)){
-           	printf("\nMang rong vui long nhap lai!\n");
+		printf("Nhap ma hang can tim: ");
+	    fgets(findId, 10, stdin);
+	    findId[strcspn(findId, "\n")] = '\0';
+		if(strspn(findId, " \t") == strlen(findId)){
+            printf("\nMang rong vui long nhap lai!\n");
 		}
-	} while (strspn(update, " \t") == strlen(update));
-	
-	for(int i=0;i<n;i++){
-		if(strcmp(ds[i].productId,update)==0){
+	} while (strspn(findId, " \t") == strlen(findId));
+
+	for (int i = 0; i < n; i++) {
+		if(strcmp(ds[i].productId, findId)== 0){
 			do {
-	            printf("Nhap ten san pham: ");
-	            fgets(ds[i].name, 50, stdin);
-	            ds[i].name[strcspn(ds[i].name, "\n")] = '\0';
-	            
-	            if (strspn(ds[i].name, " \t") == strlen(ds[i].name)) {
-			        printf("\nTen san pham khong duoc rong! Hay nhap lai.\n");
-			        continue;
-			    }
-			
-			    if (isDuplicateName(ds, n, ds[i].name)) {
-			        printf("\nTen san pham da ton tai! Hay nhap lai.\n");
-			        continue;
-			    }
-			} while(strspn(ds[i].name, " \t") == strlen(ds[i].name) || isDuplicateName(ds, n, ds[i].name));
-				
+                printf("Nhap ten san pham moi: ");
+                fgets(ds[i].name, 50, stdin);
+                ds[i].name[strcspn(ds[i].name, "\n")] = '\0';
+                if(strspn(ds[i].name, " \t") == strlen(ds[i].name)){
+            	    printf("\nMang rong vui long nhap lai!\n");
+            	    continue;
+				}
+	            if (duplicateProductName(ds, n, ds[i].name, i)){
+	            	printf("\nTen da bi trung hay nhap lai!\n");
+	            	continue;
+				}
+			} while(strspn(ds[i].name, " \t") == strlen(ds[i].name) || duplicateProductName(ds, n, ds[i].name, i));
+			do {
+				printf("Don vi hang hoa moi (Cai/KG/Hop): ");
+				fgets(ds[i].unit, 10, stdin);
+				ds[i].unit[strcspn(ds[i].unit, "\n")] = '\0';
+				if (strlen(ds[i].unit) == 0) {
+					printf("\nMang rong, vui long nhap lai!\n");
+				}else if (strcmp(ds[i].unit, "Cai") != 0 &&
+					strcmp(ds[i].unit, "KG")  != 0 &&
+					strcmp(ds[i].unit, "Hop") != 0) 
+				{
+					printf("\nVui long nhap dung (Cai/KG/Hop)!\n");
+				}
+
+			} while (
+				strlen(ds[i].unit) == 0 ||
+				(strcmp(ds[i].unit, "Cai") != 0 &&
+				strcmp(ds[i].unit, "KG")  != 0 &&
+				strcmp(ds[i].unit, "Hop") != 0));
+
 			while (1){
-				printf("\nNhap so luong moi: ");
+				printf("So luong ton kho: ");
 				fgets(strNumber, 10, stdin);
 				strNumber[strcspn(strNumber, "\n")] = '\0';
 				if(strspn(strNumber, " \t") == strlen(strNumber)){
@@ -386,14 +402,26 @@ void updateProduct( Product ds[],int n){                               // sua ch
 						break;
 					}
 				}
-			}
-			getchar();
-			found=1;
-		}	
+			}	
+			printf("\nDa cap nhat thanh cong vao danh sach\n");
+			found = 1;
+		}
 	}
 	if(!found){
-		printf("\nKhong thay ID - Hay nhap lai !"); 
+		printf("\nKhong tim thay san pham!\n");
 	}
+}
+
+int duplicateProductName(Product ds[], int n, char name[], int currentIndex){
+    for(int i = 0; i < n; i++){
+        if(i == currentIndex) {
+			continue;  
+		}
+        if(strcmp(ds[i].name, name) == 0){
+            return 1;
+        }
+    }
+    return 0;
 }
 
 void lockIdProduct(Product ds[], int *n){                                 // khoa
@@ -462,14 +490,12 @@ void delIdProduct(Product ds[], int *n){	                     		 // xoa
 }
 
 void searchProduct(Product ds[],int n){  
-
 	char search[50]; 
 	int found=0;
-	
-	fflush(stdin);
-	
+		
+	fflush(stdin); 
 	do{
-		printf("\nHay nhap ma san pham hoac ten de tim kiem san pham : ");
+		printf("\nHay nhap ten san pham hoac ID de tim kiem : ");
 		fgets(search,50,stdin);
 		search[strcspn(search,"\n")]='\0';
 		
@@ -477,6 +503,7 @@ void searchProduct(Product ds[],int n){
            	printf("\nMang rong vui long nhap lai!\n");
 		}
 	} while (strspn(search, " \t") == strlen(search));
+	
 	
 	for(int i=0;i<n;i++){
 		if(strcmp(ds[i].productId,search)==0 || strcmp(ds[i].name,search)==0){
@@ -491,11 +518,13 @@ void searchProduct(Product ds[],int n){
 			for(int i=0;i<101;i++){
 	 			printf("-");
 			}
+			
 			printf("\n| %-12s | %-30s | %-16s | %-16d | %-10s |\n",
 				ds[i].productId,
 				ds[i].name,
 				ds[i].unit,
 				ds[i].qty,ds[i].status==1 ?"Con su dung" :"  Het han  ");
+
 			for(int i=0;i<101;i++){
  				printf("-");
 			}
@@ -504,23 +533,24 @@ void searchProduct(Product ds[],int n){
 	}
 	if(!found){
 		printf("\nKhong tim thay san pham !");
-	}
+		
 	printf("\n\n");
+	}
 }
 
-void paginationProduct(Product ds[], int n){                                       // case 5
+void paginationProduct(Product ds[], int n){   // case 5
 
     int page = 1;
     int itemsPerPage = 5;
-    int totalPages = n / itemsPerPage + ((n % itemsPerPage == 0) ? 0 : 1);
-    char choose;
+    int totalPages =  n / itemsPerPage + (n % itemsPerPage == 0 ? 0:1 ); 
+    char choose[10];  
+    char inputPage[10];
 
+	system("cls");
     while(1){
-        system("cls");
 
         int start = (page - 1) * itemsPerPage;
-        int end = start + itemsPerPage;
-        if(end > n) end = n;
+        int end =(start + itemsPerPage > n) ? n : start + itemsPerPage;
 
         for(int i=0;i<101;i++){
 			printf("-");
@@ -529,46 +559,86 @@ void paginationProduct(Product ds[], int n){                                    
         for(int i=0;i<101;i++){
 			printf("-");
 		}
-        printf("\n| %-12s | %-30s | %-16s | %-16s | %-10s |\n","Ma hang hoa","Ten hang hoa","Don vi hang hoa","So luong ton kho","Trang thai ");
+        printf("\n| %-12s | %-30s | %-16s | %-16s | %-10s |\n","Ma hang hoa","Ten hang hoa","Don vi hang hoa","So luong ton kho"," Trang thai");
         for(int i=0;i<101;i++){
 			printf("-");
 		}
 
         for(int i=start;i<end;i++){
             printf("\n| %-12s | %-30s | %-16s | %-16d | %-10s |\n",
-				ds[i].productId,
-				ds[i].name,
-				ds[i].unit,
-				ds[i].qty,ds[i].status==1 ? "Con su dung" : "Het han ");
-            for(int i=0;i<101;i++){
+                ds[i].productId,
+                ds[i].name,
+                ds[i].unit,
+                ds[i].qty,
+                ds[i].status==1 ? "Con su dung" : " Het han ");
+            for(int j=0;j<101;j++){
 				printf("-");
 			}
-
         }
 
-		fflush(stdin);
-        printf("\nChuyen trang (c = co / k = khong): "); 
-        choose = getchar();     
+        while(1){
+            printf("\nChuyen trang (c = co / k = khong): ");
 
-        if(choose == 'k' || choose == 'K') {
+            fgets(choose, sizeof(choose), stdin);
+            choose[strcspn(choose, "\n")] = '\0';
+
+            if(strlen(choose) == 0){
+                printf("Khong duoc de trong! Hay nhap lai.\n");
+                continue;
+            }
+            if(strlen(choose) > 1){
+                printf("Chi nhap 1 ky tu! Hay nhap lai.\n");
+                continue;
+            }
+
+            break;
+        }
+
+        if(choose[0] == 'k' || choose[0] == 'K')
             return;
-        }
-        else if(choose == 'c' || choose == 'C') {
-            int newPage;
-            do {
+
+        if(choose[0] == 'c' || choose[0] == 'C'){
+            
+            int newPage = 0;
+
+            while(1){
                 printf("Nhap trang (1-%d): ", totalPages);
-                if(scanf("%d", &newPage) != 1) { 
-                    while(getchar() != '\n');
-                    newPage = 0;
+
+                fgets(inputPage, sizeof(inputPage), stdin);
+                inputPage[strcspn(inputPage, "\n")] = '\0';
+
+                if(strlen(inputPage) == 0){
+                    printf("Khong duoc de trong! Hay nhap lai.\n");
+                    continue;
                 }
+
+                int valid = 1;
+                for(int i=0; inputPage[i] != '\0'; i++){
+                    if(inputPage[i] < '0' || inputPage[i] > '9'){
+                        valid = 0;
+                        break;
+                    }
+                }
+
+                if(!valid){
+                    printf("Chi duoc nhap so! Hay nhap lai.\n");
+                    continue;
+                }
+
+                newPage = atoi(inputPage);
+
                 if(newPage < 1 || newPage > totalPages){
                     printf("Trang khong hop le!\n");
+                    continue;
                 }
-            } while(newPage < 1 || newPage > totalPages);
+
+                break;
+            }
+
             page = newPage;
         } 
         else {
-            printf("Lua chon khong hop le!\n");
+            printf("\nLua chon khong hop le!\n");
         }
     }
 }
@@ -622,7 +692,7 @@ void transactions(Product ds [],int n, Transaction history[], int *sonCount){   
 		return;
 	}
 	
-	sprintf(son.transId, "GD%03d", *sonCount + 1);
+	sprintf(son.transId, " GD%3d", *sonCount + 1);
 		
 	do{
 		fflush(stdin);
@@ -630,7 +700,7 @@ void transactions(Product ds [],int n, Transaction history[], int *sonCount){   
 		printf("\nHay nhap loai giao dich (In/Out): ");
 		fgets(son.type,5,stdin);
 		son.type[strcspn(son.type,"\n")]='\0';
-			
+		
 		if(strcmp(son.type,"In")!=0 &&strcmp(son.type,"in")!=0 && strcmp(son.type,"Out")!=0 &&strcmp(son.type,"out")!=0 || strspn(son.type," \t")==strlen(son.type)){
 			printf("Loi - Hay nhap lai !");
 		}	
@@ -711,8 +781,7 @@ int confirmDateOrder(int day, int month, int year){             // ngay thang na
 void showHistoryByProduct(Transaction history[], int sonCount){      // lich su giao dich
 
 	char id[10];
-	int found=0;
-	
+	int found=0;	
 	system("cls"); 
 	fflush(stdin);
 	
@@ -753,7 +822,7 @@ void showHistoryByProduct(Transaction history[], int sonCount){      // lich su 
 				
 			for(int i=0;i<70;i++){
 				printf("-");
-	  	  }
+	  		}
 	    found = 1;
 		}
 	}
@@ -762,4 +831,3 @@ void showHistoryByProduct(Transaction history[], int sonCount){      // lich su 
 	}
 	printf("\n");	
 }
-
